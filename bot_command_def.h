@@ -122,7 +122,8 @@ enum class CONVEYOR_ACTION {
 enum class CURTAIN_ACTION {
     HOMING  = 0,   // 原点出し
     OPEN    = 1,   // 上昇（開く位置は SET_PARAM で設定）
-    CLOSE   = 2    // 下降
+    CLOSE   = 2,   // 下降
+    MOVE    = 3    // 移動（パラメータに位置 mm）
 };
 
 // -----------------------------------------------------------------------------
