@@ -126,6 +126,34 @@ enum class CURTAIN_ACTION {
     MOVE    = 3    // 移動（パラメータに位置 mm）
 };
 
+// Station（授受機構）の単体操作：宛先 ID を Station（101〜）にした UNIT_OPERATE。
+//   コマンドの配列：対象＝STATION_DEVICE、パラメータ 1＝動作、パラメータ 2＝位置 mm・速さ deg/s
+//   速さ・加減速・ゲインは Station（M5Stack）のプログラムの値を使う。
+//   原点出しは宛先を Station にした MECHA_HOME（昇降・スライドの両方）。
+enum class STATION_DEVICE {
+    SEQUENCE  = 0,  // 連携動作（昇降・スライド・ベルトを順に）
+    LIFT      = 1,  // 昇降
+    SLIDE     = 2,  // スライド（せり出し）
+    BELT      = 3   // ベルト
+};
+
+// 連携動作（位置は Task_provider の設定 station_lift_up_mm・station_slide_out_mm）
+enum class STATION_SEQUENCE_ACTION {
+    SEND_OUT  = 0,  // 送り出し動作（Station → Bot）：昇降上昇＋せり出し → ベルト送り出し → 戻す
+    TAKE_IN   = 1   // 取り込み動作（Bot → Station）：昇降上昇＋せり出し → ベルト取り込み（センサーで停止）→ 戻す
+};
+
+// 昇降・スライド（もう一方の軸は今の位置のまま）
+enum class STATION_AXIS_ACTION {
+    MOVE  = 0       // 移動（パラメータ 2 に位置 mm）
+};
+
+enum class STATION_BELT_ACTION {
+    STOP      = 0,
+    SEND_OUT  = 1,  // 送り出し方向（一定時間で停止。パラメータ 2 に速さ deg/s、0 は既定値）
+    INTAKE    = 2   // 取り込み方向（センサーで停止。同上）
+};
+
 // -----------------------------------------------------------------------------
 // パケット内で使うコード（p.31）
 // -----------------------------------------------------------------------------
@@ -354,13 +382,19 @@ enum class CART_STATE_PACKET {
     DATA_LENGTH    = 8
 };
 
-// Station > Task_provider（Station状態）。機構のステータスの数は Station ごとに未定。
+// Station の完了判定 > Task_provider（Station状態）
 enum class STATION_STATE_PACKET {
     STATION_ID    = 0,
     MAIN_STATE    = 1,  // BOT_STATE と同じ値
     RESULT        = 2,  // RESULT
     ERROR_CODE    = 3,  // ERROR_CODE
-    STATUS_START  = 4   // ここから機構の I2C ステータス
+    STATUS_START  = 4,  // ここから機構のステータス（授受機構は下の 5 つ）
+    LIFT_POS      = 4,  // 昇降の今の位置 mm
+    SLIDE_POS     = 5,  // スライドの今の位置 mm
+    BELT_VEL      = 6,  // ベルトの今の速さ deg/s
+    SENSOR_SLOW   = 7,  // 減速センサー（1 検出）
+    SENSOR_STOP   = 8,  // 停止センサー（1 検出）
+    DATA_LENGTH   = 9
 };
 
 }  // namespace milo

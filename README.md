@@ -34,6 +34,7 @@ bot_system_def/
 | `SEQUENCE_ID` | シーケンス番号 | `PREPARE = 1`、`NORMAL = 2`、`END = 3` |
 | `RUN_MODE` / `POSE_TARGET` / `MAP_SAVE` | コマンドのパラメータの値 | `MANUAL = 1` |
 | `TURNTABLE_ACTION` / `CONVEYOR_ACTION` / `CURTAIN_ACTION` | 単体操作（UNIT_OPERATE）の動作番号 | `ROTATE = 1` |
+| `STATION_DEVICE` / `STATION_SEQUENCE_ACTION` / `STATION_AXIS_ACTION` / `STATION_BELT_ACTION` | Station（授受機構）の単体操作の対象・動作番号 | `LIFT = 1`、`TAKE_IN = 1` |
 | `ORDER_TYPE` | 指令種別 | `EXECUTE = 0`、`ESTOP = 4` |
 | `TARGET_DEVICE` | 対象機器 | `CART = 1`、`CONVEYOR = 3` |
 | `RESULT` | 結果 | `RUNNING = 0`、`COMPLETED = 1` |
@@ -72,6 +73,15 @@ data[milo::to_int(milo::CMD_PACKET::TARGET)]  = milo::to_int(milo::LOCATION_ID::
 | 3〜5 | パラメータ | コマンドごと（座標・動作番号など、使わなければ 0） |
 
 例：Bot 1 で通常運転を開始 → `[1, 3, 2, 0, 0, 0]`、Bot 1 を Store 1 へ移動 → `[1, 8, 102, 0, 0, 0]`
+
+**Station（授受機構）の操作**は、宛先を Station ID（101〜）にして送ります。
+
+| コマンド | 対象（位置 2） | パラメータ 1 | パラメータ 2 |
+|---|---|---|---|
+| `MECHA_HOME` | 0 | — | — |
+| `UNIT_OPERATE` | `STATION_DEVICE`：0 連携動作／1 昇降／2 スライド／3 ベルト | 動作番号（連携動作 0 送り出し・1 取り込み、昇降・スライド 0 移動、ベルト 0 停止・1 送り出し・2 取り込み） | 位置 mm（昇降・スライド）・速さ deg/s（ベルト、0 は既定値） |
+
+例：Home の授受機構で取り込み動作 → `[101, 17, 0, 1, 0, 0]`、昇降を 300 mm へ → `[101, 17, 1, 0, 300, 0]`
 
 コマンド入力（GUI）は、番号を見て送り先を振り分けます（GUI → CSV管理 の「シーケンス指令」も同じ形の配列です）。
 
@@ -154,8 +164,6 @@ if (!milo::csv_command_from_name("MOVE", cmd) ||
 
 ## 📌 未定の項目
 - `SET_PARAM` で変更できる項目の番号
-- Station（Home・Store）の単体操作の動作番号
-- 機構のステータスの数（`STATION_STATE_PACKET`）
 - ポートのデータ型（座標に負の値・32 m 超を使うため TimedLongSeq を推奨）
 
 ## 📌 貢献方法
