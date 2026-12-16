@@ -342,7 +342,9 @@ enum class BOT_STATE_PACKET {
     CONVEYOR_STATUS   = 11,
     CURTAIN_STATUS    = 12,
     CONTAINER_LOADED  = 13,  // 0 無／1 有
-    DATA_LENGTH       = 14
+    CONVEYOR_SENSOR_X = 14,  // コンベア X のセンサー（1 減速センサー、2 停止センサー、3 両方）
+    CONVEYOR_SENSOR_Y = 15,  // コンベア Y のセンサー（同上）
+    DATA_LENGTH       = 16
 };
 
 // Task_receiver > 完了判定（制御指令・上物）
